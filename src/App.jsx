@@ -3,6 +3,7 @@ import Hero from './components/Hero';
 import MarqueeBanner from './components/MarqueeBanner';
 import About from './components/About';
 import Services from './components/Services';
+import Pricing from './components/Pricing';
 
 function App() {
   return (
@@ -13,6 +14,7 @@ function App() {
         <MarqueeBanner />
         <About />
         <Services />
+        <Pricing />
       </main>
     </div>
   );
