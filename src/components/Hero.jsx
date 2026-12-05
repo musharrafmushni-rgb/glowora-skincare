@@ -1,6 +1,6 @@
 import { FiArrowUpRight, FiCalendar } from 'react-icons/fi';
 
-const Hero = () => {
+const Hero = ({ setIsBookingOpen }) => {
   return (
     <section
       className="relative min-h-screen flex items-center justify-start bg-cover bg-center bg-no-repeat overflow-hidden"
@@ -70,14 +70,15 @@ const Hero = () => {
               style={{ animationDelay: '450ms' }}
             >
               {/* Primary Button with Light Sweep (btn-shimmer) & Scale */}
-              <a
-                href="#book"
+              <button
+                type="button"
+                onClick={() => setIsBookingOpen(true)}
                 className="btn-shimmer inline-flex items-center gap-2.5 bg-white text-black font-semibold text-xs sm:text-sm tracking-widest uppercase px-8 py-4 rounded-full hover:bg-pink-100 hover:scale-105 active:scale-95 transition-all duration-300 shadow-xl shadow-black/30 group"
               >
                 <FiCalendar className="w-4 h-4 text-black group-hover:rotate-12 transition-transform duration-300" />
                 <span>BOOK AN APPOINTMENT</span>
                 <FiArrowUpRight className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform duration-300" />
-              </a>
+              </button>
 
               {/* Secondary Button with Glassmorphism */}
               <a

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FiMenu, FiX, FiArrowUpRight } from 'react-icons/fi';
 
-const Navbar = () => {
+const Navbar = ({ setIsBookingOpen }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const navLinks = [
@@ -12,6 +12,11 @@ const Navbar = () => {
     { name: 'Blog', href: '#blog' },
     { name: 'Contact', href: '#contact' },
   ];
+
+  const handleOpenBooking = () => {
+    setIsMobileMenuOpen(false);
+    setIsBookingOpen(true);
+  };
 
   return (
     <header className="absolute top-0 left-0 w-full z-50 bg-transparent transition-all duration-300">
@@ -48,25 +53,28 @@ const Navbar = () => {
 
           {/* Right Action: BOOK AN APPOINTMENT Solid White Button with Black Text */}
           <div className="hidden md:flex items-center">
-            <a
-              href="#book"
+            <button
+              type="button"
+              onClick={() => setIsBookingOpen(true)}
               className="inline-flex items-center gap-2 bg-white text-black font-semibold text-xs tracking-widest uppercase px-6 py-3 rounded-full hover:bg-pink-100 hover:scale-105 active:scale-95 transition-all duration-300 shadow-lg shadow-black/20"
             >
               <span>BOOK AN APPOINTMENT</span>
               <FiArrowUpRight className="w-4 h-4" />
-            </a>
+            </button>
           </div>
 
           {/* Mobile Actions: Compact CTA + Hamburger */}
           <div className="flex items-center gap-3 md:hidden">
-            <a
-              href="#book"
+            <button
+              type="button"
+              onClick={handleOpenBooking}
               className="bg-white text-black font-semibold text-[10px] tracking-wider uppercase px-3.5 py-2 rounded-full hover:bg-pink-100 transition-colors"
             >
               BOOK NOW
-            </a>
+            </button>
 
             <button
+              type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label="Toggle Menu"
               className="p-2 text-white hover:text-pink-300 focus:outline-none transition-colors"
@@ -101,14 +109,14 @@ const Navbar = () => {
             </a>
           ))}
           <div className="pt-2">
-            <a
-              href="#book"
-              onClick={() => setIsMobileMenuOpen(false)}
+            <button
+              type="button"
+              onClick={handleOpenBooking}
               className="w-full inline-flex items-center justify-center gap-2 bg-white text-black font-semibold text-xs tracking-widest uppercase px-6 py-3 rounded-full hover:bg-pink-100 transition-all shadow-md"
             >
               <span>BOOK AN APPOINTMENT</span>
               <FiArrowUpRight className="w-4 h-4" />
-            </a>
+            </button>
           </div>
         </div>
       </div>
