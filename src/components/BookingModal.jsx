@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { FiX, FiCheckCircle, FiCalendar, FiClock, FiUser, FiPhone, FiScissors } from 'react-icons/fi';
+import { FiX, FiCheckCircle, FiAlertCircle, FiCalendar, FiClock, FiUser, FiPhone, FiScissors } from 'react-icons/fi';
 
 const initialFormState = {
   fullName: '',
@@ -11,7 +11,10 @@ const initialFormState = {
 
 const BookingModal = ({ isOpen, setIsOpen }) => {
   const [formData, setFormData] = useState(initialFormState);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submittedInfo, setSubmittedInfo] = useState({ name: '', service: '' });
+  const [errorMessage, setErrorMessage] = useState('');
   const timeoutRef = useRef(null);
 
   useEffect(() => {
@@ -43,27 +46,64 @@ const BookingModal = ({ isOpen, setIsOpen }) => {
       timeoutRef.current = null;
     }
     setIsSubmitted(false);
+    setErrorMessage('');
     setIsOpen(false);
   };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+    if (errorMessage) setErrorMessage('');
     setFormData((prev) => ({
       ...prev,
       [name]: value,
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setIsSubmitted(true);
+    setIsSubmitting(true);
+    setErrorMessage('');
 
-    timeoutRef.current = setTimeout(() => {
-      setIsSubmitted(false);
+    try {
+      const response = await fetch('http://localhost:5000/api/book', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: formData.fullName,
+          phone: formData.phone,
+          service: formData.service,
+          date: formData.date,
+          time: formData.time,
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || 'Unable to submit booking request. Please try again.');
+      }
+
+      setSubmittedInfo({
+        name: formData.fullName,
+        service: formData.service,
+      });
       setFormData(initialFormState);
-      setIsOpen(false);
-      timeoutRef.current = null;
-    }, 2000);
+      setIsSubmitted(true);
+
+      timeoutRef.current = setTimeout(() => {
+        setIsSubmitted(false);
+        setIsOpen(false);
+        timeoutRef.current = null;
+      }, 2000);
+    } catch (error) {
+      setErrorMessage(
+        error.message || 'Failed to connect to the booking server. Please try again later.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -98,7 +138,7 @@ const BookingModal = ({ isOpen, setIsOpen }) => {
               Appointment Requested!
             </h3>
             <p className="text-sm text-gray-500 max-w-xs mx-auto leading-relaxed">
-              Thank you, <span className="font-medium text-gray-800">{formData.fullName || 'Guest'}</span>. Our Glowora concierge will confirm your <span className="font-medium text-[#F29C8F]">{formData.service}</span> session shortly.
+              Thank you, <span className="font-medium text-gray-800">{submittedInfo.name || 'Guest'}</span>. Our Glowora concierge will confirm your <span className="font-medium text-[#F29C8F]">{submittedInfo.service}</span> session shortly.
             </p>
           </div>
         ) : (
@@ -118,6 +158,14 @@ const BookingModal = ({ isOpen, setIsOpen }) => {
                 Reserve your bespoke beauty experience with our specialists.
               </p>
             </div>
+
+            {/* Error Alert */}
+            {errorMessage && (
+              <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
+                <FiAlertCircle className="w-4 h-4 flex-shrink-0" />
+                <span>{errorMessage}</span>
+              </div>
+            )}
 
             {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -242,9 +290,10 @@ const BookingModal = ({ isOpen, setIsOpen }) => {
               <div className="pt-2">
                 <button
                   type="submit"
-                  className="w-full bg-[#F29C8F] hover:bg-[#e58779] active:scale-[0.98] text-white font-semibold text-xs sm:text-sm tracking-widest uppercase py-3.5 rounded-xl shadow-lg shadow-[#F29C8F]/30 hover:shadow-xl transition-all duration-300"
+                  disabled={isSubmitting}
+                  className="w-full bg-[#F29C8F] hover:bg-[#e58779] disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.98] text-white font-semibold text-xs sm:text-sm tracking-widest uppercase py-3.5 rounded-xl shadow-lg shadow-[#F29C8F]/30 hover:shadow-xl transition-all duration-300"
                 >
-                  Confirm Appointment
+                  {isSubmitting ? 'Sending Request...' : 'Confirm Appointment'}
                 </button>
               </div>
             </form>
